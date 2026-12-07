@@ -244,12 +244,67 @@ body.dark .mobile-tabbar button.active{color:#B9AEE8;}
 .mp-ville{margin-top:12px;}
 .mp-ville-tete{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:.84rem;font-weight:800;color:var(--lav-d);padding:4px 2px 6px;border-bottom:1px dashed var(--border);}
 .mp-ville-nb{font-weight:600;color:var(--muted);font-size:.76rem;}
+.mp-ville-carte{margin-left:auto;background:none;border:none;color:#7C6FE0;font-family:inherit;font-size:.74rem;font-weight:700;cursor:pointer;padding:6px 4px;min-height:32px;}
+.mp-ville-carte:hover{text-decoration:underline;}
+.mp-ville-carte:focus-visible{outline:3px solid var(--lav-d);outline-offset:2px;border-radius:6px;}
 @media (max-width:600px){
   .mp-dept-sum{position:relative;padding-right:40px;}
   .mp-dept-stats{margin-left:0;width:100%;justify-content:flex-start;}
   .mp-dept-chev{position:absolute;right:16px;top:26px;}
 }
 @media (prefers-reduced-motion:reduce){ .mp-dept-chev,.mp-dept-sum{transition:none;} }
+/* Carte des gardiens (07/12/2026) : à droite de la liste sur grand écran, au-dessus sinon */
+.mp-gz{display:flex;flex-direction:column;gap:14px;}
+.mp-gz-carte{order:-1;height:480px;}
+.mp-gz-carte[hidden]{display:none;}
+.mp-carte{height:100%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.mp-carte-tete{padding:12px 14px 10px;border-bottom:1px solid var(--border);}
+.mp-carte-l1{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;}
+.mp-carte-titre{font-weight:800;color:var(--lav-d);font-size:.95rem;}
+.mp-carte-sous{font-size:.74rem;color:var(--muted);}
+.mp-carte-btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+.mp-carte-btns .refresh-btn{padding:6px 11px;font-size:.76rem;min-height:34px;}
+.mp-carte-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+.mp-pill{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:22px;padding:5px 12px;font-family:inherit;font-size:.76rem;font-weight:700;min-height:34px;cursor:pointer;transition:background .15s,border-color .15s;}
+.mp-pill:hover{border-color:var(--lav-d);}
+.mp-pill[aria-pressed="true"]{background:var(--lav-d);border-color:var(--lav-d);color:#fff;}
+.mp-pill:focus-visible,.mp-carte-btns .refresh-btn:focus-visible{outline:3px solid var(--lav-d);outline-offset:2px;}
+.mp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-right:5px;vertical-align:-1px;}
+.mp-pill .mp-dot{margin-right:0;}
+.mp-carte-zone{position:relative;flex:1;min-height:0;}
+#mp-carte-map{position:absolute;inset:0;background:#eef0f3;}
+#mp-carte-map .leaflet-tile-pane{filter:saturate(.35) brightness(1.04);}
+.mp-carte-legende{position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(255,255,255,.95);color:#2C2A26;border:1px solid var(--border);border-radius:12px;padding:7px 10px;font-size:.7rem;line-height:1.55;box-shadow:var(--shadow);max-width:250px;pointer-events:none;}
+.mp-carte-note{color:#6B6760;margin-top:2px;}
+.mp-carte-niveau{position:absolute;right:10px;top:10px;z-index:500;background:rgba(44,42,38,.85);color:#fff;border-radius:20px;padding:4px 10px;font-size:.7rem;font-weight:700;pointer-events:none;}
+.mp-carte:fullscreen{border-radius:0;border:none;}
+.mp-carte.mp-carte-fs{position:fixed;inset:0;z-index:10000;border-radius:0;border:none;}
+.mp-mk{background:none;border:none;}
+.mp-bub{position:relative;width:var(--s);height:var(--s);border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s;}
+.mp-bub:hover{transform:scale(1.08);}
+.mp-bub .in{position:absolute;inset:5px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#4A3F72;font-size:.82rem;font-variant-numeric:tabular-nums;}
+.mp-bub .lab{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(44,42,38,.85);color:#fff;font-size:.64rem;font-weight:700;border-radius:8px;padding:2px 6px;pointer-events:none;}
+.mp-bub .att{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#E39B0B;color:#fff;font-size:.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff;}
+.mp-pin{width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s;}
+.mp-pin:hover{transform:scale(1.12);}
+.mp-pop{font-family:'DM Sans',sans-serif;min-width:220px;}
+.mp-pop-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.mp-pop-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0;}
+.mp-pop b{font-size:.9rem;color:#2C2A26;}
+.mp-pop-ville{font-size:.74rem;color:#6B6760;}
+.mp-pop-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
+.mp-pop button{width:100%;background:#7C6FE0;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-family:inherit;font-weight:700;font-size:.8rem;min-height:38px;cursor:pointer;}
+.mp-flash{box-shadow:0 0 0 3px rgba(124,111,224,.45)!important;border-color:#7C6FE0!important;transition:box-shadow .3s;}
+/* Grand écran : la carte occupe une colonne à droite de toute la page Milou
+   Compagnie, du haut de la page, et reste fixe pendant le défilement. */
+@media (min-width:1560px){
+  .main:has(#v-milou-pets.active){max-width:none;}
+  #v-milou-pets > .topbar, #v-milou-pets > #mp-gate, #mp-content > *{max-width:1144px;}
+  #v-milou-pets.active.mp-avec-carte{display:grid;grid-template-columns:minmax(0,1040px) minmax(460px,1fr);column-gap:24px;align-items:start;}
+  #v-milou-pets.mp-avec-carte > *{grid-column:1;min-width:0;}
+  #v-milou-pets.mp-avec-carte > #mp-carte-col{grid-column:2;grid-row:1 / span 3;position:sticky;top:16px;height:calc(100vh - 32px);min-height:520px;}
+}
+@media (prefers-reduced-motion:reduce){ .mp-bub,.mp-pin,.mp-pill{transition:none;} }
 /* Sélecteur d'espace Dogs / Pets */
 .ws-switch{display:flex;gap:4px;margin:4px 16px 8px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;}
 .ws-btn{flex:1;border:none;background:transparent;color:rgba(255,255,255,.6);font-family:inherit;font-size:.74rem;font-weight:700;padding:8px 6px;border-radius:9px;cursor:pointer;transition:all .15s;white-space:nowrap;}
@@ -1250,14 +1305,19 @@ function ejsSendRefuse(r, messageRefus) {
         </div>
       </div>
 
-      <div class="panel" style="margin-bottom:18px;" id="mp-sec-gardiens">
-        <div class="panel-title" id="mp-gardiens-title">🛡️ Gardiens</div>
+      <!-- Gardiens : liste + carte de France à droite (07/12/2026) -->
+      <div id="mp-sec-gardiens" class="mp-gz" style="margin-bottom:18px;">
+      <div class="panel mp-gz-liste">
+        <div class="panel-title" style="display:flex;align-items:center;gap:8px;"><span id="mp-gardiens-title">🛡️ Gardiens</span>
+          <button type="button" class="refresh-btn" id="mp-carte-btn" onclick="mpCarteBascule()" aria-pressed="false" aria-controls="mp-carte-col" style="margin-left:auto;padding:6px 12px;font-size:.78rem;min-height:34px;">🗺️ Afficher la carte</button></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <input id="mp-search-gardiens" oninput="mpFilterGardiens()" placeholder="🔍 Rechercher un gardien (nom, ville, email)…" style="flex:1;min-width:200px;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.85rem;background:var(--bg);color:var(--text);">
           <select id="mp-filter-gardiens" onchange="mpFilterGardiens()" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.85rem;background:var(--bg);color:var(--text);">
             <option value="all">Tous</option>
             <option value="attente">⏳ En attente de validation</option>
             <option value="valide">🛡️ Validés</option>
+            <option value="resa">✅ Réservables (paiements actifs)</option>
+            <option value="ligne">🟣 En ligne, paiements non activés</option>
             <option value="premium">⭐ Premium payant</option>
             <option value="boost">🔝 Mis en avant</option>
             <option value="nonif">🧾 NIF manquant</option>
@@ -1267,6 +1327,36 @@ function ejsSendRefuse(r, messageRefus) {
           </select>
         </div>
         <div id="mp-gardiens"><div class="loading">Chargement…</div></div>
+      </div>
+      <aside class="mp-gz-carte" id="mp-carte-col" hidden aria-label="Carte des gardiens">
+        <div class="mp-carte" id="mp-carte-card">
+          <div class="mp-carte-tete">
+            <div class="mp-carte-l1">
+              <span class="mp-carte-titre">🗺️ Carte des gardiens</span>
+              <span class="mp-carte-sous" id="mp-carte-sous" aria-live="polite">Chargement…</span>
+              <span class="mp-carte-btns">
+                <button type="button" class="refresh-btn" onclick="mpCarteFrance()">🇫🇷 France entière</button>
+                <button type="button" class="refresh-btn" id="mp-carte-fs" onclick="mpCartePleinEcran()" aria-pressed="false">⛶ Plein écran</button>
+              </span>
+            </div>
+            <div class="mp-carte-pills" role="group" aria-label="Filtrer la carte et la liste par statut">
+              <button type="button" class="mp-pill" data-st="resa" aria-pressed="false" onclick="mpCartePill('resa')"><span class="mp-dot" style="background:#1E9E6A"></span>Réservables <b id="mp-pill-resa">0</b></button>
+              <button type="button" class="mp-pill" data-st="ligne" aria-pressed="false" onclick="mpCartePill('ligne')"><span class="mp-dot" style="background:#7C6FE0"></span>En ligne sans paiements <b id="mp-pill-ligne">0</b></button>
+              <button type="button" class="mp-pill" data-st="attente" aria-pressed="false" onclick="mpCartePill('attente')"><span class="mp-dot" style="background:#E39B0B"></span>À valider <b id="mp-pill-attente">0</b></button>
+            </div>
+          </div>
+          <div class="mp-carte-zone">
+            <div id="mp-carte-map" role="application" aria-label="Carte interactive des gardiens"></div>
+            <div class="mp-carte-niveau" id="mp-carte-niveau"></div>
+            <div class="mp-carte-legende">
+              <div><span class="mp-dot" style="background:#1E9E6A"></span>Réservable (paiements actifs)</div>
+              <div><span class="mp-dot" style="background:#7C6FE0"></span>En ligne, paiements non activés</div>
+              <div><span class="mp-dot" style="background:#E39B0B"></span>Profil à valider</div>
+              <div class="mp-carte-note">1 point = la ville du code postal, jamais l'adresse.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
       </div>
 
       <div class="panel" id="mp-sec-partage" style="margin-bottom:18px;">
@@ -7287,6 +7377,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
           + '<div class="mp-ville-tete">📍 '+esc(v.nom)
           +   ' <span class="mp-ville-nb" data-total="'+v.l.length+'">'+mpPluriel(v.l.length,'gardien')+'</span>'
           +   (v.attente ? mpChip('⏳ '+v.attente+' à valider','#FFF3D6','#9a6a00') : '')
+          +   '<button type="button" class="mp-ville-carte" onclick="mpCarteLocaliser(\''+esc(v.l[0].id)+'\',true)">Voir sur la carte →</button>'
           + '</div>'
           + v.l.map(function(g){ return mpGardienCard(g, USERS[g.id], WALLETS[g.id], PRIVE[g.id]); }).join('')
           + '</div>';
@@ -7339,11 +7430,383 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
   // Un dépli/repli fait à la main est retenu ; celui imposé par un filtre ne l'est pas.
   function mpEcouterDepliDept(box){
     if(!box || box._mpDeptEcoute) return; box._mpDeptEcoute = true;
+    // Déplier un département dans la liste centre la carte dessus.
+    box.addEventListener('click', function(e){
+      var s = e.target.closest && e.target.closest('.mp-dept-sum');
+      if(s && s.parentNode && !s.parentNode.open && window.mpCarteVoirDept) window.mpCarteVoirDept(s.parentNode.getAttribute('data-dept'));
+    });
     box.addEventListener('toggle', function(e){
       var d = e.target;
       if(!d || !d.classList || !d.classList.contains('mp-dept') || mpFiltreGardiensActif()) return;
       mpDeptMemo(d.getAttribute('data-dept'), d.open);
     }, true);
+  }
+
+  // ── 🗺️ Carte des gardiens (07/12/2026) ──────────────────────────────
+  // France métropolitaine + Corse seulement (pour le moment). Leaflet et les
+  // contours des départements (Etalab, Licence Ouverte) ne se chargent que
+  // lorsque la carte devient visible. Chaque gardien est placé au centre de la
+  // ville de son code postal (géocodeur public data.geopf.fr), jamais à son
+  // adresse ; les positions sont gardées sur cet appareil.
+  var MP_COUL = { resa:'#1E9E6A', ligne:'#7C6FE0', attente:'#E39B0B' };
+  var MP_FR = [[41.25,-5.25],[51.2,9.65]];
+  var _mpC = { map:null, calque:null, masque:null, bords:null, deptBounds:{}, geo:null, prom:null, obs:null, ids:{}, pret:false, init:false, vu:false, geocodage:false };
+
+  function mpStatutGardien(g, u){
+    if((u||{}).bloque===true || g.bloque===true) return 'bloque';
+    if(!g.verifie) return 'attente';
+    return g.chargesEnabled ? 'resa' : 'ligne';
+  }
+  function mpCarteSous(t){ var s=document.getElementById('mp-carte-sous'); if(s) s.textContent=t; }
+  function mpCartePref(){
+    var p=null; try{ p=localStorage.getItem('mpCarte'); }catch(e){}
+    if(p==='1') return true; if(p==='0') return false;
+    return window.innerWidth >= 1560;   // grand écran : affichée d'office
+  }
+  window.mpCarteBascule = function(forcer){
+    var col=document.getElementById('mp-carte-col'), btn=document.getElementById('mp-carte-btn'), gz=document.getElementById('mp-sec-gardiens');
+    if(!col || !btn || !gz) return;
+    var voir = typeof forcer==='boolean' ? forcer : col.hidden;
+    if(!voir) mpCarteSortirPleinEcran();
+    col.hidden = !voir; mpCartePlacer();
+    btn.setAttribute('aria-pressed', String(voir));
+    btn.textContent = voir ? '🗺️ Masquer la carte' : '🗺️ Afficher la carte';
+    if(typeof forcer!=='boolean'){ try{ localStorage.setItem('mpCarte', voir?'1':'0'); }catch(e){} }
+    if(voir){ if(_mpC.prom) mpCarteCharger(); else mpCarteQuandVisible(); }
+  };
+  // Grand écran : colonne de droite de la page ; sinon au-dessus de la liste des gardiens.
+  var MP_MQ_LARGE = window.matchMedia ? window.matchMedia('(min-width:1560px)') : null;
+  function mpCartePlacer(){
+    var col=document.getElementById('mp-carte-col'), vue=document.getElementById('v-milou-pets'), gz=document.getElementById('mp-sec-gardiens');
+    if(!col || !vue || !gz) return;
+    var large = !!(MP_MQ_LARGE && MP_MQ_LARGE.matches);
+    if(large && col.parentNode!==vue) vue.appendChild(col);
+    if(!large && col.parentNode!==gz) gz.insertBefore(col, gz.firstChild);
+    vue.classList.toggle('mp-avec-carte', large && !col.hidden);
+  }
+  if(MP_MQ_LARGE){ if(MP_MQ_LARGE.addEventListener) MP_MQ_LARGE.addEventListener('change', mpCartePlacer); else if(MP_MQ_LARGE.addListener) MP_MQ_LARGE.addListener(mpCartePlacer); }
+  // Ne charge rien tant que la carte n'est pas à l'écran (vue Milou Compagnie ouverte).
+  function mpCarteQuandVisible(){
+    var el=document.getElementById('mp-carte-col'); if(!el || _mpC.prom || _mpC.obs) return;
+    if(!window.IntersectionObserver){ mpCarteCharger(); return; }
+    _mpC.obs = new IntersectionObserver(function(es){
+      if(es.some(function(e){ return e.isIntersecting; })){ _mpC.obs.disconnect(); _mpC.obs=null; mpCarteCharger(); }
+    }, { rootMargin:'200px' });
+    _mpC.obs.observe(el);
+    // Filet de sécurité : déjà à l'écran sans que l'observateur ne se soit manifesté.
+    setTimeout(function(){
+      if(_mpC.prom || !_mpC.obs) return;
+      var r=el.getBoundingClientRect();
+      if(r.width && r.height && r.top < window.innerHeight+200 && r.bottom > -200){ _mpC.obs.disconnect(); _mpC.obs=null; mpCarteCharger(); }
+    }, 1200);
+  }
+  function mpChargerScript(src){
+    return new Promise(function(ok,ko){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=function(){ ko(new Error('script introuvable')); }; document.head.appendChild(s); });
+  }
+  function mpCarteCharger(){
+    if(_mpC.prom){ _mpC.prom.then(function(){ mpCarteTaille(); mpCarteMaj(); }, function(){}); return; }
+    mpCarteSous('Chargement de la carte…');
+    if(!document.getElementById('mp-leaflet-css')){
+      var css=document.createElement('link'); css.id='mp-leaflet-css'; css.rel='stylesheet'; css.href='vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+    }
+    _mpC.prom = Promise.all([
+      window.L ? Promise.resolve() : mpChargerScript('vendor/leaflet/leaflet.js'),
+      fetch('vendor/france-departements.json').then(function(r){ if(!r.ok) throw new Error('contours HTTP '+r.status); return r.json(); })
+    ]).then(function(res){ mpCarteInit(res[1]); mpCarteMaj(); mpCarteGeocoder(); });
+    _mpC.prom.catch(function(e){ _mpC.prom=null; mpCarteSous('⚠️ Carte indisponible ('+((e&&e.message)||'erreur')+'). Masquez puis réaffichez la carte pour réessayer.'); });
+  }
+  function mpCouleurFond(){ var c=''; try{ c=getComputedStyle(document.body).getPropertyValue('--bg').trim(); }catch(e){} return c || '#FAF6F0'; }
+  function mpCarteInit(FR){
+    var L=window.L;
+    _mpC.FRB = L.latLngBounds(MP_FR);
+    var map = _mpC.map = L.map('mp-carte-map', { zoomSnap:0.25, zoomDelta:0.5, maxBounds:_mpC.FRB.pad(0.06), maxBoundsViscosity:1, maxZoom:16 });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap · contours © Etalab' }).addTo(map);
+    map.createPane('mpMasque'); map.getPane('mpMasque').style.zIndex=390; map.getPane('mpMasque').style.pointerEvents='none';
+    // Masque : le monde entier SAUF les départements → seule la France reste visible.
+    var trous=[];
+    (FR.d||[]).forEach(function(d){
+      var b=null;
+      d.g.forEach(function(poly){
+        var ext = poly[0].map(function(p){ return [p[1], p[0]]; });
+        trous.push(ext);
+        var bb=L.latLngBounds(ext); b = b ? b.extend(bb) : bb;
+      });
+      if(b) _mpC.deptBounds[d.c]=b;
+    });
+    var monde=[[-85,-179.9],[-85,179.9],[85,179.9],[85,-179.9]];
+    _mpC.masque = L.polygon([monde].concat(trous), { pane:'mpMasque', stroke:false, fillColor:mpCouleurFond(), fillOpacity:.92, fillRule:'evenodd', interactive:false }).addTo(map);
+    _mpC.bords = L.polygon(trous, { pane:'mpMasque', fill:false, color:'#4A3F72', weight:.7, opacity:.35, interactive:false }).addTo(map);
+    _mpC.calque = L.layerGroup().addTo(map);
+    map.on('zoomend', function(){ mpCarteMasque(); mpCarteDessiner(); });
+    if(window.ResizeObserver){ new ResizeObserver(function(){ mpCarteTaille(); }).observe(document.getElementById('mp-carte-map')); }
+    document.addEventListener('fullscreenchange', mpCarteFsMaj);
+    document.addEventListener('keydown', function(e){
+      var card=document.getElementById('mp-carte-card');
+      if(e.key==='Escape' && card && card.classList.contains('mp-carte-fs')){ card.classList.remove('mp-carte-fs'); mpCarteFsMaj(); }
+    });
+    map.getContainer().addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-mp-fiche]');
+      if(b) mpCarteOuvrirFiche(b.getAttribute('data-mp-fiche'));
+    });
+    _mpC.pret = true;
+    mpCarteTaille(true);
+  }
+  // Ajuste la carte à son cadre (grand écran, plein écran, bascule) : la France entière tient toujours.
+  function mpCarteTaille(recadrer){
+    var m=_mpC.map; if(!m) return;
+    var el=m.getContainer(); if(!el.offsetWidth || !el.offsetHeight) return;
+    var vueFrance = !_mpC.vu || m.getZoom() <= m.getMinZoom()+0.1;
+    m.invalidateSize(false);
+    m.setMinZoom(Math.max(3, m.getBoundsZoom(_mpC.FRB, false)));
+    if(recadrer || vueFrance){ m.fitBounds(_mpC.FRB); _mpC.vu=true; }
+    mpCarteMasque();
+  }
+  function mpCarteMasque(){
+    if(!_mpC.masque) return;
+    var z=_mpC.map.getZoom();
+    // Le contour est simplifié (≈ 1 km) : on l'estompe en zoomant sur une ville.
+    _mpC.masque.setStyle({ fillColor:mpCouleurFond(), fillOpacity: z<8 ? .92 : z<9.5 ? .6 : 0 });
+    _mpC.bords.setStyle({ opacity: z<10 ? .35 : 0 });
+  }
+  window.mpCarteFrance = function(){ if(_mpC.map) _mpC.map.flyToBounds(_mpC.FRB, { duration:.6 }); };
+  window.mpCarteVoirDept = function(code){
+    if(_mpC.sansVol || !_mpC.pret || !code || !_mpC.deptBounds[code]) return;
+    var col=document.getElementById('mp-carte-col'); if(col && col.hidden) return;
+    _mpC.map.flyToBounds(_mpC.deptBounds[code], { padding:[30,30], maxZoom:12, duration:.6 });
+  };
+
+  // ── Plein écran (Échap pour sortir) ──
+  function mpCarteDansPleinEcran(){ var c=document.getElementById('mp-carte-card'); return !!c && (document.fullscreenElement===c || c.classList.contains('mp-carte-fs')); }
+  function mpCarteSortirPleinEcran(){
+    var c=document.getElementById('mp-carte-card'); if(!c) return;
+    _mpC.fsJeton=(_mpC.fsJeton||0)+1;   // annule un repli encore en attente
+    if(document.fullscreenElement===c && document.exitFullscreen) document.exitFullscreen();
+    if(c.classList.contains('mp-carte-fs')){ c.classList.remove('mp-carte-fs'); mpCarteFsMaj(); }
+  }
+  window.mpCartePleinEcran = function(){
+    var c=document.getElementById('mp-carte-card'); if(!c) return;
+    if(mpCarteDansPleinEcran()){ mpCarteSortirPleinEcran(); return; }
+    var jeton=_mpC.fsJeton=(_mpC.fsJeton||0)+1;
+    var repli=function(){ if(jeton===_mpC.fsJeton && document.fullscreenElement!==c && !c.classList.contains('mp-carte-fs')){ c.classList.add('mp-carte-fs'); mpCarteFsMaj(); } };
+    if(!c.requestFullscreen){ repli(); return; }
+    // Certains navigateurs (fenêtre intégrée, iPhone) laissent la demande sans réponse : repli après 400 ms.
+    var p=c.requestFullscreen(); if(p && p.catch) p.catch(repli);
+    setTimeout(repli, 400);
+  };
+  function mpCarteFsMaj(){
+    var c=document.getElementById('mp-carte-card'), b=document.getElementById('mp-carte-fs');
+    if(c && document.fullscreenElement===c) c.classList.remove('mp-carte-fs');   // le vrai plein écran a fini par répondre
+    var dedans=mpCarteDansPleinEcran();
+    if(b){ b.textContent = dedans ? '✕ Quitter le plein écran' : '⛶ Plein écran'; b.setAttribute('aria-pressed', String(dedans)); }
+    document.body.style.overflow = (c && c.classList.contains('mp-carte-fs')) ? 'hidden' : '';
+    setTimeout(function(){ mpCarteTaille(); }, 80);
+  }
+
+  // ── Position des villes (centre de la commune), gardée sur cet appareil ──
+  var MP_GEO_CLE = 'mpGeoVilles';
+  function mpGeoCache(){
+    if(!_mpC.geo){ try{ _mpC.geo = JSON.parse(localStorage.getItem(MP_GEO_CLE)||'{}') || {}; }catch(e){ _mpC.geo={}; } }
+    return _mpC.geo;
+  }
+  function mpGeoSauver(){ try{ localStorage.setItem(MP_GEO_CLE, JSON.stringify(_mpC.geo||{})); }catch(e){} }
+  function mpGeoCle(g){ return (g.cp||'-')+'|'+(mpVilleCle(g.ville)||'-'); }
+  function mpGeoPos(g){ var c=mpGeoCache()[mpGeoCle(g)]; return Array.isArray(c) ? c : null; }
+  function mpGeoUn(g){
+    var cp = /^\d{5}$/.test(g.cp) ? g.cp : '', nom = mpVilleNom(g.ville);
+    function essai(base, q, avecCp){
+      return fetch(base+'q='+encodeURIComponent(q)+'&type=municipality&limit=1'+(avecCp?'&postcode='+avecCp:''))
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+        .then(function(j){
+          var f=j && j.features && j.features[0]; if(!f) return null;
+          var lat=f.geometry.coordinates[1], lng=f.geometry.coordinates[0];
+          return (lat>41 && lat<51.4 && lng>-5.6 && lng<9.9) ? [Math.round(lat*1e4)/1e4, Math.round(lng*1e4)/1e4] : null;   // hors métropole : pas sur la carte
+        });
+    }
+    function chercher(base){
+      if(nom) return essai(base, nom, cp).then(function(c){ return c || (cp ? essai(base, cp, '') : null); });
+      return cp ? essai(base, cp, '') : Promise.resolve(null);
+    }
+    return chercher('https://data.geopf.fr/geocodage/search?').catch(function(){ return chercher('https://api-adresse.data.gouv.fr/search/?'); });
+  }
+  function mpCarteGeocoder(){
+    if(_mpC.geocodage || !_mpC.pret) return;
+    var G=window._mpCarteG||[], cache=mpGeoCache(), now=Date.now(), aFaire={}, liste=[];
+    G.forEach(function(g){
+      if(g.statut==='bloque') return;
+      var k=mpGeoCle(g), c=cache[k];
+      if(Array.isArray(c) || (c && c.x && now-c.x < 7*864e5) || aFaire[k]) return;   // introuvable : on réessaie dans 7 jours
+      aFaire[k]=g; liste.push(k);
+    });
+    if(!liste.length) return;
+    _mpC.geocodage=true;
+    var i=0, fait=0, total=liste.length;
+    function suivant(){
+      if(i>=liste.length) return Promise.resolve();
+      var k=liste[i++];
+      return mpGeoUn(aFaire[k]).then(function(c){ cache[k] = c || { x:Date.now() }; }, function(){ /* réseau : pas mémorisé */ })
+        .then(function(){
+          fait++; mpCarteSous('📍 Localisation des villes : '+fait+' / '+total+'…');
+          if(fait%15===0){ mpGeoSauver(); mpCarteDessiner(); }
+          return suivant();
+        });
+    }
+    Promise.all([suivant(), suivant(), suivant(), suivant()]).then(function(){ mpGeoSauver(); _mpC.geocodage=false; mpCarteMaj(); });
+  }
+
+  // ── Synchronisation avec la liste (recherche, statut, département) ──
+  function mpCarteVisibles(){
+    var vis={};
+    document.querySelectorAll('#mp-gardiens .mp-gardien').forEach(function(el){ vis[el.getAttribute('data-gid')] = el.style.display!=='none'; });
+    return vis;
+  }
+  function mpCarteMaj(){
+    // Pastilles : comptes selon la recherche et le département, quel que soit le statut choisi.
+    var q=((document.getElementById('mp-search-gardiens')||{}).value||'').toLowerCase().trim();
+    var dsel=((document.getElementById('mp-filter-dept')||{}).value)||'all';
+    var f=((document.getElementById('mp-filter-gardiens')||{}).value)||'all';
+    var n={ resa:0, ligne:0, attente:0 };
+    document.querySelectorAll('#mp-gardiens .mp-gardien').forEach(function(el){
+      var st=el.getAttribute('data-statut'); if(!n.hasOwnProperty(st)) return;
+      if(q && (el.getAttribute('data-search')||'').indexOf(q)===-1) return;
+      if(dsel!=='all' && (el.getAttribute('data-dept')||'~')!==dsel) return;
+      n[st]++;
+    });
+    ['resa','ligne','attente'].forEach(function(s){ var b=document.getElementById('mp-pill-'+s); if(b) b.textContent=n[s]; });
+    document.querySelectorAll('.mp-pill').forEach(function(p){ p.setAttribute('aria-pressed', String(f===p.getAttribute('data-st'))); });
+    if(_mpC.pret) mpCarteDessiner();
+  }
+  window.mpCarteMaj = mpCarteMaj;
+  window.mpCartePill = function(st){
+    var s=document.getElementById('mp-filter-gardiens'); if(!s) return;
+    s.value = s.value===st ? 'all' : st;
+    mpFilterGardiens();
+  };
+
+  // ── Dessin : départements (vue France) → villes → gardiens ──
+  function mpAnneau(st, tot){
+    var a=st.resa/tot*100, b=a+st.ligne/tot*100;
+    return 'conic-gradient('+MP_COUL.resa+' 0 '+a+'%,'+MP_COUL.ligne+' '+a+'% '+b+'%,'+MP_COUL.attente+' '+b+'% 100%)';
+  }
+  function mpCarteBulle(groupe, label, deptSeul){
+    var L=window.L, tot=groupe.length, st={resa:0,ligne:0,attente:0}, la=0, ln=0;
+    groupe.forEach(function(x){ st[x.g.statut]++; la+=x.p[0]; ln+=x.p[1]; });
+    var s=Math.round(Math.min(66, 30+7*Math.sqrt(tot)));
+    var html='<div class="mp-bub" style="--s:'+s+'px;background:'+mpAnneau(st,tot)+'"><span class="in">'+tot+'</span>'
+      + (st.attente ? '<span class="att">'+st.attente+'</span>' : '')
+      + '<span class="lab">'+esc(label)+'</span></div>';
+    var m=L.marker([la/tot, ln/tot], { icon:L.divIcon({ className:'mp-mk', html:html, iconSize:[s,s], iconAnchor:[s/2,s/2] }),
+      title: label+' : '+tot+' gardien'+(tot>1?'s':'')+(st.attente ? ', '+st.attente+' à valider' : ''), riseOnHover:true });
+    m.on('click', function(){
+      if(deptSeul && _mpC.deptBounds[deptSeul]){ mpCarteOuvrirDept(deptSeul); _mpC.map.flyToBounds(_mpC.deptBounds[deptSeul], { padding:[30,30], maxZoom:12, duration:.6 }); return; }
+      var b=L.latLngBounds(groupe.map(function(x){ return x.p; }));
+      if(b.getNorthEast().equals(b.getSouthWest())) _mpC.map.flyTo(b.getCenter(), 13, { duration:.6 });
+      else _mpC.map.flyToBounds(b, { padding:[50,50], maxZoom:13, duration:.6 });
+    });
+    return m;
+  }
+  function mpCartePopup(g){
+    var chips = (g.statut==='attente' ? mpChip('⏳ Profil à valider','#FFF3D6','#9a6a00') : mpChip('🛡️ Profil en ligne','#E3F5EC','#1E9E6A'))
+      + (g.statut==='resa' ? mpChip('💳 Paiements actifs','#E3F5EC','#1E9E6A') : mpChip('💳 Paiements non activés','#F3F0FA','#6B52B7'));
+    return '<div class="mp-pop"><div class="mp-pop-top"><span class="mp-pop-av" style="background:'+MP_COUL[g.statut]+'">'+esc((g.nom||'?').charAt(0).toUpperCase())+'</span>'
+      + '<div><b>'+esc(g.nom)+'</b><div class="mp-pop-ville">📍 '+esc(mpVilleNom(g.ville)||'—')+(g.cp?' ('+esc(g.cp)+')':'')+'</div></div></div>'
+      + '<div class="mp-pop-chips">'+chips+'</div><button type="button" data-mp-fiche="'+esc(g.id)+'">Ouvrir la fiche</button></div>';
+  }
+  function mpCarteDessiner(){
+    if(!_mpC.pret) return;
+    var L=window.L, map=_mpC.map, z=map.getZoom(), vis=mpCarteVisibles(), pts=[], nonLoc=0, nb=0;
+    _mpC.calque.clearLayers(); _mpC.ids={};
+    (window._mpCarteG||[]).forEach(function(g){
+      if(g.statut==='bloque' || !vis[g.id]) return;
+      nb++;
+      var p=mpGeoPos(g); if(!p){ nonLoc++; return; }
+      pts.push({ g:g, p:p, k:mpGeoCle(g) });
+    });
+    var niveau;
+    if(z >= 12){
+      niveau='Vue : gardiens';
+      var parVille={}; pts.forEach(function(x){ (parVille[x.k]=parVille[x.k]||[]).push(x); });
+      Object.keys(parVille).forEach(function(k){
+        var l=parVille[k], c=map.latLngToLayerPoint(l[0].p);
+        l.forEach(function(x, i){
+          var pt=c;
+          if(l.length>1){ var tour=Math.floor(i/8), j=i%8, nTour=Math.min(8, l.length-tour*8), r=30+tour*30, ang=2*Math.PI*j/nTour - Math.PI/2;
+            pt=L.point(c.x + r*Math.cos(ang), c.y + r*Math.sin(ang)); }
+          var col=MP_COUL[x.g.statut];
+          var m=L.marker(map.layerPointToLatLng(pt), { icon:L.divIcon({ className:'mp-mk', html:'<div class="mp-pin" style="border-color:'+col+';color:'+col+'">'+esc((x.g.nom||'?').charAt(0).toUpperCase())+'</div>', iconSize:[34,34], iconAnchor:[17,17] }),
+            title:x.g.nom+' · '+(mpVilleNom(x.g.ville)||''), riseOnHover:true }).bindPopup(mpCartePopup(x.g), { minWidth:230 });
+          m.addTo(_mpC.calque); _mpC.ids[x.g.id]=m;
+        });
+      });
+    } else {
+      var parDept = z < 7.5, P={};
+      pts.forEach(function(x){ var k = parDept ? (x.g.dept||'?') : x.k; (P[k]=P[k]||{ k:k, l:[] }).l.push(x); });
+      var groupes=Object.keys(P).map(function(k){ var p=P[k], la=0, ln=0; p.l.forEach(function(x){ la+=x.p[0]; ln+=x.p[1]; }); p.c=[la/p.l.length, ln/p.l.length];
+          p.nom = parDept ? p.k : (mpVilleNom(p.l[0].g.ville) || p.l[0].g.cp); return p; })
+        .sort(function(a,b){ return b.l.length-a.l.length; });
+      // Ce qui se chevauche à l'écran (moins de 52 px) ne fait qu'une bulle.
+      var amas=[];
+      groupes.forEach(function(p){
+        var px=map.project(p.c, z), cible=null;
+        amas.some(function(a){ if(a.px.distanceTo(px) < 52){ cible=a; return true; } return false; });
+        if(cible) cible.m.push(p); else amas.push({ px:px, m:[p] });
+      });
+      niveau = parDept ? 'Vue : départements' : 'Vue : villes';
+      amas.forEach(function(a){
+        var l=[]; a.m.forEach(function(p){ l=l.concat(p.l); });
+        var noms=a.m.map(function(p){ return p.nom; }), label;
+        if(parDept) label = noms.length<=3 ? noms.join(' · ') : noms.slice(0,2).join(' · ')+' +'+(noms.length-2);
+        else label = noms.length===1 ? noms[0] : noms[0]+' +'+(noms.length-1);
+        mpCarteBulle(l, label, (parDept && noms.length===1) ? noms[0] : null).addTo(_mpC.calque);
+      });
+    }
+    var nv=document.getElementById('mp-carte-niveau'); if(nv) nv.textContent=niveau;
+    if(!_mpC.geocodage){
+      var villes={}; pts.forEach(function(x){ villes[x.k]=1; });
+      mpCarteSous(pts.length+' gardien'+(pts.length>1?'s':'')+' · '+Object.keys(villes).length+' ville'+(Object.keys(villes).length>1?'s':'')
+        + (nonLoc ? ' · '+nonLoc+' sans ville reconnue' : '') + (mpFiltreGardiensActif() ? ' (filtrés)' : ''));
+    }
+  }
+
+  // ── Liens carte ↔ liste ──
+  function mpFlash(el){ if(!el) return; el.classList.add('mp-flash'); setTimeout(function(){ el.classList.remove('mp-flash'); }, 1600); }
+  function mpCarteMontrerListe(){ var s=document.getElementById('mp-sec-gardiens'); if(s && s.style.display==='none' && window.mpShowSection) mpShowSection('gardiens'); }
+  function mpCarteOuvrirDept(code){
+    if(mpCarteDansPleinEcran()) return;   // en plein écran, la liste n'est pas visible
+    mpCarteMontrerListe();
+    var d=document.querySelector('#mp-gardiens .mp-dept[data-dept="'+(code||'')+'"]'); if(!d) return;
+    d.open=true; mpDeptMemo(code, true);
+    d.scrollIntoView({ behavior:'smooth', block:'start' }); mpFlash(d);
+  }
+  function mpCarteOuvrirFiche(id){
+    mpCarteSortirPleinEcran(); mpCarteMontrerListe();
+    var c=document.querySelector('#mp-gardiens .mp-gardien[data-gid="'+id+'"]'); if(!c) return;
+    var d=c.closest('.mp-dept'); if(d){ d.open=true; mpDeptMemo(d.getAttribute('data-dept'), true); }
+    c.open=true;
+    setTimeout(function(){ c.scrollIntoView({ behavior:'smooth', block:'center' }); mpFlash(c); }, 120);
+  }
+  // « 📍 Voir sur la carte » (fiche) et « Voir sur la carte → » (ville)
+  window.mpCarteLocaliser = function(id, villeSeule){
+    var g=(window._mpCarteG||[]).filter(function(x){ return x.id===id; })[0]; if(!g) return;
+    var col=document.getElementById('mp-carte-col');
+    if(col && col.hidden) mpCarteBascule(true);
+    if(!_mpC.prom) mpCarteCharger();
+    _mpC.prom.then(function(){
+      var p=mpGeoPos(g);
+      if(!p){ if(window.showToast) showToast('📍 Ville pas encore localisée pour ce gardien'); return; }
+      if(window.innerWidth < 1560) col.scrollIntoView({ behavior:'smooth', block:'start' });
+      _mpC.map.flyTo(p, villeSeule ? 13 : 14, { duration:.7 });
+      if(!villeSeule) _mpC.map.once('moveend', function(){ var m=_mpC.ids[id]; if(m) m.openPopup(); });
+    }, function(){});
+  };
+  // Après chaque affichage de la liste (chargement, action, temps réel).
+  function mpCarteApresRendu(gardiens, USERS){
+    window._mpCarteG = gardiens.map(function(g){
+      var u=USERS[g.id]||{};
+      return { id:g.id, nom:((g.nom||u.prenom||'—')+' '+(u.nom||'')).trim(), ville:g.ville||'', cp:String(g.codePostal||'').replace(/\s/g,''), dept:mpDeptCode(g), statut:mpStatutGardien(g,u) };
+    });
+    if(!_mpC.init){ _mpC.init=true; mpCarteBascule(mpCartePref()); }
+    mpCarteMaj();
+    mpCarteGeocoder();
   }
 
   // ── Carte gardien détaillée ──
@@ -7468,6 +7931,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
     window._mpRelEtat = window._mpRelEtat || {};
     window._mpRelEtat[g.id] = { prenom: prenom, manque: relManque, nifIllisible: !!nifIllisible };
     acts += '<button class="refresh-btn" style="padding:6px 12px;font-size:.78rem;'+(relNb?'background:#FFF3D6;color:#9a6a00;border:1.5px solid #e8c97a;':'')+'" onclick="mpOuvrirRelance(\''+g.id+'\')">'+(relNb?'📩 Relancer ('+relNb+' étape'+(relNb>1?'s':'')+')':'✉️ Envoyer un message')+'</button>';
+    acts += '<button class="refresh-btn" style="padding:6px 12px;font-size:.78rem;" onclick="mpCarteLocaliser(\''+g.id+'\')">📍 Voir sur la carte</button>';
     acts += '<button class="refresh-btn" style="padding:6px 12px;font-size:.78rem;" onclick="mpCorrigerNom(\''+g.id+'\')">✏️ Corriger le nom</button>';
     // ── Photo de profil (24/10/2026) : on doit voir le visage du gardien ──
     if(g.photoAVerifier===true && g.photoUrl){
@@ -7502,7 +7966,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
 
     var dept = mpDeptCode(g);
     var cherche = [prenom, nomFam, g.ville||'', mpSansAccent(g.ville||''), g.codePostal||'', dept ? mpDeptNom(dept) : '', u.email||''].join(' ').toLowerCase();
-    return '<details class="client-acc mp-gardien" data-gid="'+esc(g.id)+'" data-dept="'+esc(dept)+'" data-verifie="'+(g.verifie?1:0)+'" data-premium="'+(g.premium?1:0)+'" data-boost="'+(g.boost?1:0)+'" data-nif="'+(fisc.nif?1:0)+'" data-search="'+esc(cherche)+'" style="margin:8px 0;">'
+    return '<details class="client-acc mp-gardien" data-gid="'+esc(g.id)+'" data-dept="'+esc(dept)+'" data-statut="'+mpStatutGardien(g,u)+'" data-verifie="'+(g.verifie?1:0)+'" data-premium="'+(g.premium?1:0)+'" data-boost="'+(g.boost?1:0)+'" data-nif="'+(fisc.nif?1:0)+'" data-search="'+esc(cherche)+'" style="margin:8px 0;">'
       + summary + '<div class="client-acc-body">' + infosHtml + fiscalHtml + walletHtml + offre + lgHtml + dispoHtml + bioHtml + acts + '</div></details>';
   }
 
@@ -7852,7 +8316,8 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
         });
         var ap = document.getElementById('mp-appels'); if(ap && appelsOuvert) ap.open = true;
         mpRemplirSelectDept();
-        mpFilterGardiens();
+        mpCarteApresRendu(gardiens, USERS);
+        _mpC.sansVol = true; mpFilterGardiens(); _mpC.sansVol = false;   // pas de déplacement de carte à chaque actualisation
         window.scrollTo(0, scrollY0);
       }
       mpRenderPartage(gardiens, USERS);
@@ -8366,7 +8831,8 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
     var ds=document.getElementById('mp-filter-dept'), dsel=ds?ds.value:'all';
     document.querySelectorAll('#mp-gardiens .mp-gardien').forEach(function(el){
       var okQ=!q||(el.getAttribute('data-search')||'').indexOf(q)!==-1;
-      var okF=f==='all'||(f==='attente'&&el.getAttribute('data-verifie')==='0')||(f==='valide'&&el.getAttribute('data-verifie')==='1')||(f==='premium'&&el.getAttribute('data-premium')==='1')||(f==='boost'&&el.getAttribute('data-boost')==='1')||(f==='nonif'&&el.getAttribute('data-nif')==='0');
+      var okF=f==='all'||(f==='attente'&&el.getAttribute('data-verifie')==='0')||(f==='valide'&&el.getAttribute('data-verifie')==='1')||(f==='premium'&&el.getAttribute('data-premium')==='1')||(f==='boost'&&el.getAttribute('data-boost')==='1')||(f==='nonif'&&el.getAttribute('data-nif')==='0')
+        ||((f==='resa'||f==='ligne')&&el.getAttribute('data-statut')===f);
       var okD=dsel==='all'||(el.getAttribute('data-dept')||'~')===dsel;
       el.style.display=(okQ&&okF&&okD)?'':'none';
     });
@@ -8388,6 +8854,9 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
       var ouvrir = actif ? visD>0 : (!!OUV[d.getAttribute('data-dept')||'~'] || !!d.querySelector('.mp-gardien[open]'));
       if(d.open!==ouvrir) d.open=ouvrir;
     });
+    if(window.mpCarteMaj) window.mpCarteMaj();   // la carte suit les filtres
+    // Nouveau département choisi dans la liste déroulante → la carte s'y rend (une fois).
+    if(window._mpDeptCarte!==dsel){ window._mpDeptCarte=dsel; if(dsel!=='all' && window.mpCarteVoirDept) window.mpCarteVoirDept(dsel); }
   };
   window.mpFilterClients = function(){
     var q=(document.getElementById('mp-search-clients').value||'').toLowerCase().trim();
