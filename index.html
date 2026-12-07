@@ -7774,8 +7774,15 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
       document.getElementById('mp-resas-title').textContent='📋 Réservations ('+resas.length+')';
       if(!resas.length){ rbox.innerHTML='<div style="color:var(--muted);padding:14px;text-align:center;">Aucune réservation pour l\'instant.</div>'; }
       else {
+        var gParId={}; gardiens.forEach(function(g){ gParId[g.id]=g; });
         rbox.innerHTML=resas.slice(0,80).map(function(r){
-          var lbl=r.paye?'💳 Payée':r.statut==='acceptee'?'Acceptée':r.statut==='refusee'?'Refusée':r.statut==='en_attente_paiement'?'Paiement en attente':'En attente';
+          var lbl=r.paye?'💳 Payée':r.statut==='acceptee'?'Acceptée':r.statut==='refusee'?'Refusée':r.statut==='annulee'?(r.annuleMotif==='sans_reponse'?'Expirée':'Annulée'):r.statut==='terminee'?'Terminée':r.statut==='en_attente_paiement'?'Paiement en attente':'En attente';
+          // 07/12/2026 : demande non payée → renvoyer le client vers un autre
+          // gardien du secteur (la demande d'origine reste ouverte).
+          var autreBtn=(!r.paye && r.statut!=='terminee')?' <button class="refresh-btn" style="padding:4px 10px;font-size:.72rem;" onclick="mpProposerAutre(\''+(r._gid||'')+'\',\''+r._k+'\')">🔁 Autre gardien</button>':'';
+          var gR=gParId[r._gid]||{};
+          var attente=(!r.paye && (r.statut==='en_attente'||!r.statut) && r.createdAt)
+            ? '<br><span style="font-size:.78rem;color:#E65100;font-weight:700;">⏳ '+Math.max(1,Math.round((Date.now()-r.createdAt)/3600e3))+' h sans réponse'+(gR.chargesEnabled===true?'':' · paiements du gardien pas actifs')+'</span>' : '';
           var bg=r.paye?'#E3F5EC;color:#1E9E6A':'#FFF3D6;color:#9a6a00';
           var com=r.paye&&r.commission?' · <b style="color:#1E9E6A;">+'+eur(r.commission)+'</b>':'';
           var contact=r.paye&&r.clientTel?' · 📞 '+esc(r.clientTel):'';
@@ -7797,8 +7804,9 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
             + '<br><span style="font-size:.82rem;color:var(--muted);">'+esc(r.serviceLabel||'')+' · '+eur(r.montantTotal||r.total||0)+com+' · '+esc(r.dateDebut||'')+contact+'</span>'
             + (r.animal?'<br><span style="font-size:.78rem;color:var(--muted);">🐾 '+esc(r.animal)+'</span>':'')
             + (mpPlanningAdmin(r)?'<br><span style="font-size:.78rem;color:var(--muted);">🔁 '+esc(mpPlanningAdmin(r))+'</span>':'')
+            + attente
             + '</div>'
-            + '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;"><span style="font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:20px;background:'+bg+';">'+lbl+'</span><div>'+escrow+statutTerm+'</div><div>'+refundBtn+'</div></div></div>';
+            + '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;"><span style="font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:20px;background:'+bg+';">'+lbl+'</span><div>'+escrow+statutTerm+'</div><div>'+refundBtn+autreBtn+'</div></div></div>';
         }).join('');
       }
       // ── Portefeuilles (vue dédiée) ──
@@ -8212,6 +8220,52 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
       if(window.showToast) showToast('💶 Remboursement effectué');
       mpLoadData();
     }).catch(function(e){ alert('Erreur : '+e.message); status('Erreur'); });
+  };
+
+  // 07/12/2026 — Renvoyer le client vers un autre gardien du même secteur
+  // (mpAdminProposerGardien) : e-mail + notification au client avec le lien
+  // du gardien choisi. La demande d'origine n'est PAS annulée.
+  window.mpProposerAutre = function(gardienId, resaId){
+    var all=window._mpAll||{}; var gardiens=all.gardiens||[];
+    var r=(all.resas||[]).find(function(x){ return x._gid===gardienId && x._k===resaId; });
+    if(!r){ alert('Demande introuvable, actualisez.'); return; }
+    var g0=gardiens.find(function(g){ return g.id===gardienId; })||{};
+    var norm=function(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)/g,'').trim(); };
+    var dep=function(g){ return String(g.codePostal||'').slice(0,2); };
+    var v0=norm(g0.ville), d0=dep(g0);
+    var cands=gardiens.filter(function(g){
+      if(g.id===gardienId || g.bloque===true) return false;
+      if(!(g.verifie===true || (g.verifie!==false && g.chargesEnabled===true))) return false;
+      var s=(g.services||{})[r.service]; return !r.service || !g.services || (s && s.actif);
+    }).map(function(g){
+      var memeVille=v0 && norm(g.ville)===v0, memeDep=d0 && dep(g)===d0;
+      return { g:g, score:(memeVille?4:0)+(memeDep?2:0)+(g.chargesEnabled===true?1:0), secteur:memeVille||memeDep };
+    }).sort(function(a,b){ return b.score-a.score; });
+    var proches=cands.filter(function(c){ return c.secteur; });
+    var liste=(proches.length?proches:cands).slice(0,15);
+    var old=document.getElementById('mp-autre-modal'); if(old) old.remove();
+    var m=document.createElement('div'); m.id='mp-autre-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML='<div style="background:var(--card,#fff);color:var(--text);border-radius:16px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:18px;">'
+      + '<div style="font-weight:800;font-size:1rem;margin-bottom:4px;">🔁 Proposer un autre gardien à '+esc(r.clientPrenom||'ce client')+'</div>'
+      + '<div style="font-size:.8rem;color:var(--muted);margin-bottom:12px;">'+esc(r.serviceLabel||'')+' · '+esc(r.dateDebut||'')+(r.dateFin&&r.dateFin!==r.dateDebut?' → '+esc(r.dateFin):'')+' · gardien actuel : '+esc(r.gardienNom||'')+(g0.ville?' ('+esc(g0.ville)+')':'')
+      + (proches.length?'':'<br><b style="color:#E65100;">Aucun autre gardien dans ce secteur : voici les plus proches disponibles.</b>')+'</div>'
+      + (liste.length ? liste.map(function(c){ var g=c.g; var s=(g.services||{})[r.service]||{};
+          return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);">'
+            + '<div style="flex:1;min-width:0;"><b>'+esc(g.nom||'—')+'</b> <span style="font-size:.78rem;color:var(--muted);">'+esc(g.ville||'')+(s.prix?' · '+eur(s.prix):'')+(g.chargesEnabled===true?' · 💳 paiements actifs':' · ⚠️ paiements pas actifs')+'</span></div>'
+            + '<button class="refresh-btn" style="padding:5px 12px;font-size:.76rem;" onclick="mpProposerGo(\''+gardienId+'\',\''+resaId+'\',\''+g.id+'\',this)">Proposer</button></div>';
+        }).join('') : '<div style="color:var(--muted);padding:10px 0;">Aucun gardien en ligne pour ce service.</div>')
+      + '<div style="text-align:right;margin-top:12px;"><button class="refresh-btn" onclick="document.getElementById(\'mp-autre-modal\').remove()">Fermer</button></div></div>';
+    m.addEventListener('click', function(e){ if(e.target===m) m.remove(); });
+    document.body.appendChild(m);
+  };
+  window.mpProposerGo = function(gardienId, resaId, nouveauId, btn){
+    btn.disabled=true; btn.textContent='Envoi…';
+    var fn = window._mpApp.functions('europe-west1').httpsCallable('mpAdminProposerGardien');
+    fn({ gardienId:gardienId, resaId:resaId, nouveauId:nouveauId }).then(function(res){
+      btn.textContent=(res.data&&res.data.emailEnvoye)?'✅ Proposé (e-mail envoyé)':'✅ Proposé (notification)';
+      if(window.showToast) showToast('🔁 Gardien proposé au client');
+    }).catch(function(e){ btn.disabled=false; btn.textContent='Proposer'; alert('Erreur : '+e.message); });
   };
 
   // Export DAC7 : revenus annuels des gardiens à déclarer au fisc (avant le 31 janvier N+1)
