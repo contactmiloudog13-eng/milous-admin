@@ -7916,6 +7916,8 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
               +   '<div style="font-size:.72rem;color:var(--muted);">'+esc(quand)+'</div>'
               + '</div>'
               + '<div style="font-size:.76rem;color:var(--muted);margin:3px 0 6px;">'+esc([a.email,a.ville].filter(Boolean).join(' · ')||'—')+'</div>'
+              // Provenance (07/12/2026) : d'où vient l'inscrit. Absente des alertes plus anciennes.
+              + (a.provenance?'<div style="font-size:.76rem;color:var(--ink,#2C251F);margin:-2px 0 6px;">🧭 <b>Provenance :</b> '+esc(a.provenance)+'</div>':'')
               + (a.read?'':'<button class="refresh-btn" style="padding:4px 10px;font-size:.72rem;" onclick="mpDismissAlert(\''+a._id+'\')">✓ Vu</button>')
               + '</div>';
           }).join('');
