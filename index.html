@@ -224,6 +224,32 @@ body.dark .mobile-tabbar button.active{color:#B9AEE8;}
 .client-acc-chev{margin-left:auto;flex-shrink:0;color:var(--lav-d);font-size:1rem;transition:transform .2s;}
 .client-acc[open] .client-acc-chev{transform:rotate(180deg);}
 .client-acc-body{padding:4px 16px 16px;border-top:1px solid var(--border);}
+/* Gardiens rangés par département puis ville (07/12/2026) */
+.mp-dept-barre{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 6px;font-size:.8rem;color:var(--muted);}
+.mp-dept-barre b{color:var(--text);font-variant-numeric:tabular-nums;}
+.mp-dept-barre .refresh-btn{padding:6px 12px;font-size:.76rem;min-height:34px;}
+.mp-dept{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:10px 0;box-shadow:var(--shadow);overflow:hidden;}
+.mp-dept[open]{border-color:var(--lav-d);}
+.mp-dept-sum{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 16px;min-height:60px;user-select:none;transition:background .15s;}
+.mp-dept-sum::-webkit-details-marker{display:none;}
+.mp-dept-sum:hover{background:var(--lav-l);}
+.mp-dept-sum:focus-visible{outline:3px solid var(--lav-d);outline-offset:-3px;}
+.mp-dept-code{flex-shrink:0;min-width:48px;height:48px;padding:0 6px;border-radius:12px;background:var(--lav-l);color:var(--lav-d);font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;}
+.mp-dept-nom{font-weight:800;font-size:1rem;color:var(--text);}
+.mp-dept-meta{font-size:.76rem;color:var(--muted);margin-top:2px;}
+.mp-dept-stats{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto;justify-content:flex-end;}
+.mp-dept-chev{margin-left:0;}
+.mp-dept[open] > .mp-dept-sum .mp-dept-chev{transform:rotate(180deg);}
+.mp-dept-body{padding:2px 14px 14px;border-top:1px solid var(--border);background:var(--bg);}
+.mp-ville{margin-top:12px;}
+.mp-ville-tete{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:.84rem;font-weight:800;color:var(--lav-d);padding:4px 2px 6px;border-bottom:1px dashed var(--border);}
+.mp-ville-nb{font-weight:600;color:var(--muted);font-size:.76rem;}
+@media (max-width:600px){
+  .mp-dept-sum{position:relative;padding-right:40px;}
+  .mp-dept-stats{margin-left:0;width:100%;justify-content:flex-start;}
+  .mp-dept-chev{position:absolute;right:16px;top:26px;}
+}
+@media (prefers-reduced-motion:reduce){ .mp-dept-chev,.mp-dept-sum{transition:none;} }
 /* Sélecteur d'espace Dogs / Pets */
 .ws-switch{display:flex;gap:4px;margin:4px 16px 8px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;}
 .ws-btn{flex:1;border:none;background:transparent;color:rgba(255,255,255,.6);font-family:inherit;font-size:.74rem;font-weight:700;padding:8px 6px;border-radius:9px;cursor:pointer;transition:all .15s;white-space:nowrap;}
@@ -1235,6 +1261,9 @@ function ejsSendRefuse(r, messageRefus) {
             <option value="premium">⭐ Premium payant</option>
             <option value="boost">🔝 Mis en avant</option>
             <option value="nonif">🧾 NIF manquant</option>
+          </select>
+          <select id="mp-filter-dept" onchange="mpFilterGardiens()" aria-label="Filtrer par département" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.85rem;background:var(--bg);color:var(--text);">
+            <option value="all">📍 Tous les départements</option>
           </select>
         </div>
         <div id="mp-gardiens"><div class="loading">Chargement…</div></div>
@@ -7166,6 +7195,157 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
     return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
 
+  // ── Rangement des gardiens par département puis ville (07/12/2026) ──
+  // Le département vient du code postal (2 premiers chiffres ; 3 en outre-mer ;
+  // Corse : 200xx-201xx = 2A, 202xx et plus = 2B). Sans code postal, on cherche
+  // 5 chiffres dans le champ ville ; sinon le gardien va dans « non renseigné ».
+  // <mp-dept-pur>
+  var MP_DEPTS = {'01':'Ain','02':'Aisne','03':'Allier','04':'Alpes-de-Haute-Provence','05':'Hautes-Alpes','06':'Alpes-Maritimes','07':'Ardèche','08':'Ardennes','09':'Ariège','10':'Aube',
+    '11':'Aude','12':'Aveyron','13':'Bouches-du-Rhône','14':'Calvados','15':'Cantal','16':'Charente','17':'Charente-Maritime','18':'Cher','19':'Corrèze','2A':'Corse-du-Sud','2B':'Haute-Corse',
+    '21':'Côte-d\'Or','22':'Côtes-d\'Armor','23':'Creuse','24':'Dordogne','25':'Doubs','26':'Drôme','27':'Eure','28':'Eure-et-Loir','29':'Finistère','30':'Gard',
+    '31':'Haute-Garonne','32':'Gers','33':'Gironde','34':'Hérault','35':'Ille-et-Vilaine','36':'Indre','37':'Indre-et-Loire','38':'Isère','39':'Jura','40':'Landes',
+    '41':'Loir-et-Cher','42':'Loire','43':'Haute-Loire','44':'Loire-Atlantique','45':'Loiret','46':'Lot','47':'Lot-et-Garonne','48':'Lozère','49':'Maine-et-Loire','50':'Manche',
+    '51':'Marne','52':'Haute-Marne','53':'Mayenne','54':'Meurthe-et-Moselle','55':'Meuse','56':'Morbihan','57':'Moselle','58':'Nièvre','59':'Nord','60':'Oise',
+    '61':'Orne','62':'Pas-de-Calais','63':'Puy-de-Dôme','64':'Pyrénées-Atlantiques','65':'Hautes-Pyrénées','66':'Pyrénées-Orientales','67':'Bas-Rhin','68':'Haut-Rhin','69':'Rhône','70':'Haute-Saône',
+    '71':'Saône-et-Loire','72':'Sarthe','73':'Savoie','74':'Haute-Savoie','75':'Paris','76':'Seine-Maritime','77':'Seine-et-Marne','78':'Yvelines','79':'Deux-Sèvres','80':'Somme',
+    '81':'Tarn','82':'Tarn-et-Garonne','83':'Var','84':'Vaucluse','85':'Vendée','86':'Vienne','87':'Haute-Vienne','88':'Vosges','89':'Yonne','90':'Territoire de Belfort',
+    '91':'Essonne','92':'Hauts-de-Seine','93':'Seine-Saint-Denis','94':'Val-de-Marne','95':'Val-d\'Oise',
+    '971':'Guadeloupe','972':'Martinique','973':'Guyane','974':'La Réunion','975':'Saint-Pierre-et-Miquelon','976':'Mayotte','977':'Saint-Barthélemy','978':'Saint-Martin',
+    '980':'Monaco','986':'Wallis-et-Futuna','987':'Polynésie française','988':'Nouvelle-Calédonie'};
+  function mpDeptCode(g){
+    var cp = String((g&&g.codePostal)||'').replace(/\s/g,'');
+    if(!/^\d{5}$/.test(cp)){ var m = String((g&&g.ville)||'').match(/(^|\D)(\d{5})(\D|$)/); cp = m ? m[2] : ''; }
+    if(!cp) return '';
+    var d2 = cp.slice(0,2);
+    if(d2==='97' || d2==='98') return cp.slice(0,3);
+    if(d2==='20') return parseInt(cp,10) < 20200 ? '2A' : '2B';
+    return d2;
+  }
+  function mpDeptNom(code){ return code ? (MP_DEPTS[code] || 'Département '+code) : 'Code postal non renseigné'; }
+  // Clé de tri : 01…19, 2A, 2B, 21…95, outre-mer, puis « non renseigné » en dernier.
+  function mpDeptTri(code){
+    if(!code) return 'zzz';
+    if(code==='2A') return '200'; if(code==='2B') return '201';
+    return code.length===2 ? code+'0' : code;
+  }
+  function mpSansAccent(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,''); }
+  function mpVilleNette(v){ return String(v||'').replace(/\([^)]*\)/g,' ').replace(/(^|\D)\d{5}(?=\D|$)/g,'$1 ').replace(/\s+/g,' ').replace(/^[\s,\-]+|[\s,\-]+$/g,''); }
+  function mpVilleCle(v){ return mpSansAccent(mpVilleNette(v)).toLowerCase().replace(/^st[\s-]/,'saint ').replace(/[\s\-'’]+/g,' ').trim(); }
+  function mpVilleNom(v){
+    var s = mpVilleNette(v); if(!s) return '';
+    if(s!==s.toLowerCase() && s!==s.toUpperCase()) return s;   // casse déjà soignée : on garde
+    var petits = {de:1,du:1,des:1,la:1,le:1,les:1,sur:1,sous:1,en:1,et:1,'lès':1,lez:1,aux:1,au:1,d:1,l:1}, i = 0;
+    return s.toLowerCase().replace(/[^\s\-'’]+/g, function(w){ var r = (i>0 && petits[w]) ? w : w.charAt(0).toUpperCase()+w.slice(1); i++; return r; });
+  }
+  // Regroupe : [{code, nom, n, enLigne, attente, resa, villes:[{cle, nom, l:[g…], attente}]}]
+  // Les gardiens gardent l'ordre reçu (à valider d'abord, puis les plus récents).
+  function mpGrouperGardiens(gardiens, USERS){
+    USERS = USERS || {};
+    var D = {};
+    gardiens.forEach(function(g){
+      var code = mpDeptCode(g), u = USERS[g.id] || {};
+      var d = D[code] || (D[code] = { code:code, nom:mpDeptNom(code), n:0, enLigne:0, attente:0, resa:0, V:{} });
+      var cle = mpVilleCle(g.ville) || '~';
+      var v = d.V[cle] || (d.V[cle] = { cle:cle, nom:mpVilleNom(g.ville) || 'Ville non renseignée', l:[], attente:0 });
+      v.l.push(g); d.n++;
+      if(g.verifie) d.enLigne++; else { d.attente++; v.attente++; }
+      if(g.verifie && g.chargesEnabled && u.bloque!==true && g.bloque!==true) d.resa++;
+    });
+    return Object.keys(D).sort(function(a,b){ var x=mpDeptTri(a), y=mpDeptTri(b); return x<y ? -1 : x>y ? 1 : 0; }).map(function(code){
+      var d = D[code];
+      d.villes = Object.keys(d.V).map(function(k){ return d.V[k]; }).sort(function(a,b){
+        if(a.cle==='~') return 1; if(b.cle==='~') return -1;
+        return a.nom.localeCompare(b.nom,'fr');
+      });
+      delete d.V;
+      return d;
+    });
+  }
+  // </mp-dept-pur>
+  function mpPluriel(n, mot){ return n+' '+mot+(n>1?'s':''); }
+  // Départements que Milan a dépliés : retenus sur cet appareil.
+  function mpDeptOuverts(){
+    if(!window._mpDeptOuv){ try{ window._mpDeptOuv = JSON.parse(localStorage.getItem('mpDeptOuverts')||'{}') || {}; }catch(e){ window._mpDeptOuv = {}; } }
+    return window._mpDeptOuv;
+  }
+  function mpDeptMemo(code, ouvert){
+    var o = mpDeptOuverts(), k = code || '~';
+    if(ouvert) o[k] = 1; else delete o[k];
+    try{ localStorage.setItem('mpDeptOuverts', JSON.stringify(o)); }catch(e){}
+  }
+  function mpGardiensParDept(gardiens, USERS, WALLETS, PRIVE){
+    var groupes = mpGrouperGardiens(gardiens, USERS), OUV = mpDeptOuverts();
+    window._mpDeptGroupes = groupes.map(function(d){ return { code:d.code, nom:d.nom, n:d.n }; });
+    var nbVilles = 0, nbAtt = 0;
+    var corps = groupes.map(function(d){
+      nbVilles += d.villes.length; nbAtt += d.attente;
+      var stats = mpChip('🛡️ '+d.enLigne+' en ligne','#EEEBFB','#4A3F8F')
+        + (d.resa ? mpChip('✅ '+mpPluriel(d.resa,'réservable'),'#E3F5EC','#1E9E6A') : '')
+        + (d.attente ? mpChip('⏳ '+d.attente+' à valider','#FFF3D6','#9a6a00') : '');
+      var villes = d.villes.map(function(v){
+        return '<div class="mp-ville" data-ville="'+esc(v.cle)+'">'
+          + '<div class="mp-ville-tete">📍 '+esc(v.nom)
+          +   ' <span class="mp-ville-nb" data-total="'+v.l.length+'">'+mpPluriel(v.l.length,'gardien')+'</span>'
+          +   (v.attente ? mpChip('⏳ '+v.attente+' à valider','#FFF3D6','#9a6a00') : '')
+          + '</div>'
+          + v.l.map(function(g){ return mpGardienCard(g, USERS[g.id], WALLETS[g.id], PRIVE[g.id]); }).join('')
+          + '</div>';
+      }).join('');
+      return '<details class="mp-dept" data-dept="'+esc(d.code)+'"'+(OUV[d.code||'~']?' open':'')+'>'
+        + '<summary class="mp-dept-sum">'
+        +   '<span class="mp-dept-code" aria-hidden="true">'+esc(d.code||'?')+'</span>'
+        +   '<div style="min-width:0;"><div class="mp-dept-nom">'+esc(d.nom)+(d.code?' <span style="color:var(--muted);font-weight:600;">('+esc(d.code)+')</span>':'')+'</div>'
+        +   '<div class="mp-dept-meta"><span class="mp-dept-nb" data-total="'+d.n+'">'+mpPluriel(d.n,'gardien')+'</span> · '+mpPluriel(d.villes.length,'ville')+'</div></div>'
+        +   '<div class="mp-dept-stats">'+stats+'</div>'
+        +   '<span class="client-acc-chev mp-dept-chev" aria-hidden="true">▾</span>'
+        + '</summary>'
+        + '<div class="mp-dept-body">'+villes+'</div></details>';
+    }).join('');
+    var barre = '<div class="mp-dept-barre">'
+      + '<span><b>'+gardiens.length+'</b> gardiens · <b>'+groupes.length+'</b> départements · <b>'+nbVilles+'</b> villes</span>'
+      + '<span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;">'
+      + (nbAtt ? '<button type="button" class="refresh-btn" style="background:#FFF3D6;color:#9a6a00;border:1.5px solid #e8c97a;" onclick="mpVoirAttente()">⏳ Voir les '+nbAtt+' à valider</button>' : '')
+      + '<button type="button" class="refresh-btn" onclick="mpDeptTous(true)">Tout déplier</button>'
+      + '<button type="button" class="refresh-btn" onclick="mpDeptTous(false)">Tout replier</button>'
+      + '</span></div>';
+    return barre + corps;
+  }
+  // Liste déroulante « département » : refaite à chaque chargement, choix conservé.
+  function mpRemplirSelectDept(){
+    var s = document.getElementById('mp-filter-dept'); if(!s) return;
+    var avant = s.value || 'all', L = window._mpDeptGroupes || [], ok = avant==='all';
+    s.innerHTML = '<option value="all">📍 Tous les départements</option>' + L.map(function(d){
+      var val = d.code || '~'; if(val===avant) ok = true;
+      return '<option value="'+esc(val)+'">'+esc((d.code ? d.code+' · ' : '')+d.nom+' ('+d.n+')')+'</option>';
+    }).join('');
+    s.value = ok ? avant : 'all';
+  }
+  window.mpDeptTous = function(ouvrir){
+    document.querySelectorAll('#mp-gardiens .mp-dept').forEach(function(d){
+      if(d.style.display==='none') return;
+      d.open = !!ouvrir; mpDeptMemo(d.getAttribute('data-dept'), !!ouvrir);
+    });
+  };
+  window.mpVoirAttente = function(){
+    var f = document.getElementById('mp-filter-gardiens'); if(f) f.value = 'attente';
+    mpFilterGardiens();
+  };
+  function mpFiltreGardiensActif(){
+    var q = (document.getElementById('mp-search-gardiens')||{}).value || '';
+    var f = (document.getElementById('mp-filter-gardiens')||{}).value || 'all';
+    var d = (document.getElementById('mp-filter-dept')||{}).value || 'all';
+    return !!q.trim() || f!=='all' || d!=='all';
+  }
+  // Un dépli/repli fait à la main est retenu ; celui imposé par un filtre ne l'est pas.
+  function mpEcouterDepliDept(box){
+    if(!box || box._mpDeptEcoute) return; box._mpDeptEcoute = true;
+    box.addEventListener('toggle', function(e){
+      var d = e.target;
+      if(!d || !d.classList || !d.classList.contains('mp-dept') || mpFiltreGardiensActif()) return;
+      mpDeptMemo(d.getAttribute('data-dept'), d.open);
+    }, true);
+  }
+
   // ── Carte gardien détaillée ──
   function mpGardienCard(g, u, wallet, priv){
     u = u || {}; priv = priv || {};
@@ -7320,7 +7500,9 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
       + '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">'+chips+'</div></div>'
       + '<span class="client-acc-chev">▾</span></summary>';
 
-    return '<details class="client-acc mp-gardien" data-verifie="'+(g.verifie?1:0)+'" data-premium="'+(g.premium?1:0)+'" data-boost="'+(g.boost?1:0)+'" data-nif="'+(fisc.nif?1:0)+'" data-search="'+esc(((prenom+' '+nomFam+' '+(g.ville||'')+' '+(u.email||'')).toLowerCase()))+'" style="margin:8px 0;">'
+    var dept = mpDeptCode(g);
+    var cherche = [prenom, nomFam, g.ville||'', mpSansAccent(g.ville||''), g.codePostal||'', dept ? mpDeptNom(dept) : '', u.email||''].join(' ').toLowerCase();
+    return '<details class="client-acc mp-gardien" data-gid="'+esc(g.id)+'" data-dept="'+esc(dept)+'" data-verifie="'+(g.verifie?1:0)+'" data-premium="'+(g.premium?1:0)+'" data-boost="'+(g.boost?1:0)+'" data-nif="'+(fisc.nif?1:0)+'" data-search="'+esc(cherche)+'" style="margin:8px 0;">'
       + summary + '<div class="client-acc-body">' + infosHtml + fiscalHtml + walletHtml + offre + lgHtml + dispoHtml + bioHtml + acts + '</div></details>';
   }
 
@@ -7478,7 +7660,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
         + '<b style="min-width:140px;">'+esc(nom)+'</b>' + telHtml
         + '<span style="color:var(--muted);font-size:.72rem;">'+esc(g.ville||'')+(mpInscritTs(g,u)?' · inscrit le '+esc(mpDateHeure(mpInscritTs(g,u))):'')+'</span></div>';
     }).join('');
-    return '<details style="background:#FFF3D6;border:1.5px solid #e8c97a;border-radius:12px;padding:10px 14px;margin:6px 0 12px;">'
+    return '<details id="mp-appels" style="background:#FFF3D6;border:1.5px solid #e8c97a;border-radius:12px;padding:10px 14px;margin:6px 0 12px;">'
       + '<summary style="cursor:pointer;font-weight:800;color:#9a6a00;">📞 À appeler : '+l.length+' gardien'+(l.length>1?'s':'')+' validé'+(l.length>1?'s':'')+' sans paiements activés</summary>'
       + '<div style="font-size:.74rem;color:#7a5300;margin:6px 0 4px;">Trame : « Bonjour, c\'est Milan de Milou Compagnie. Votre profil est validé, il ne manque que l\'activation des paiements pour que les clients puissent vous réserver. Vous avez bloqué à quelle étape ? »</div>'
       + lignes + '</details>';
@@ -7654,7 +7836,24 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
       else {
         // À valider d'abord, puis les plus récents en premier (21/10/2026).
         gardiens.sort(function(a,b){ return ((a.verifie?1:0)-(b.verifie?1:0)) || (mpInscritTs(b,USERS[b.id]) - mpInscritTs(a,USERS[a.id])); });
-        gbox.innerHTML=mpListeAppels(gardiens, USERS) + gardiens.map(function(g){ return mpGardienCard(g, USERS[g.id], WALLETS[g.id], PRIVE[g.id]); }).join('');
+        // Chaque action (pièce validée, profil publié…) et chaque mise à jour en
+        // temps réel redessine la liste : on note ce qui était ouvert et la
+        // position de la page, puis on remet tout en place (07/12/2026).
+        var gOuverts = {};
+        gbox.querySelectorAll('details.mp-gardien[open]').forEach(function(el){ gOuverts[el.getAttribute('data-gid')] = 1; });
+        var appelsOuvert = !!gbox.querySelector('#mp-appels[open]');
+        var scrollY0 = window.scrollY;
+        gbox.innerHTML = mpListeAppels(gardiens, USERS) + mpGardiensParDept(gardiens, USERS, WALLETS, PRIVE);
+        mpEcouterDepliDept(gbox);
+        gbox.querySelectorAll('details.mp-gardien').forEach(function(el){
+          if(!gOuverts[el.getAttribute('data-gid')]) return;
+          el.open = true;
+          var d = el.closest('.mp-dept'); if(d){ d.open = true; mpDeptMemo(d.getAttribute('data-dept'), true); }
+        });
+        var ap = document.getElementById('mp-appels'); if(ap && appelsOuvert) ap.open = true;
+        mpRemplirSelectDept();
+        mpFilterGardiens();
+        window.scrollTo(0, scrollY0);
       }
       mpRenderPartage(gardiens, USERS);
       mpRenderSupport();
@@ -8164,10 +8363,30 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeIm
   window.mpFilterGardiens = function(){
     var q=(document.getElementById('mp-search-gardiens').value||'').toLowerCase().trim();
     var f=document.getElementById('mp-filter-gardiens').value;
+    var ds=document.getElementById('mp-filter-dept'), dsel=ds?ds.value:'all';
     document.querySelectorAll('#mp-gardiens .mp-gardien').forEach(function(el){
       var okQ=!q||(el.getAttribute('data-search')||'').indexOf(q)!==-1;
       var okF=f==='all'||(f==='attente'&&el.getAttribute('data-verifie')==='0')||(f==='valide'&&el.getAttribute('data-verifie')==='1')||(f==='premium'&&el.getAttribute('data-premium')==='1')||(f==='boost'&&el.getAttribute('data-boost')==='1')||(f==='nonif'&&el.getAttribute('data-nif')==='0');
-      el.style.display=(okQ&&okF)?'':'none';
+      var okD=dsel==='all'||(el.getAttribute('data-dept')||'~')===dsel;
+      el.style.display=(okQ&&okF&&okD)?'':'none';
+    });
+    // Villes et départements : masqués s'ils n'ont plus personne, compteurs
+    // « 2 sur 5 » pendant un filtre, et départements dépliés d'office.
+    var actif=mpFiltreGardiensActif(), OUV=mpDeptOuverts();
+    function compte(span, vis){
+      if(!span) return; var tot=Number(span.getAttribute('data-total'))||0;
+      span.textContent = actif ? vis+' sur '+mpPluriel(tot,'gardien') : mpPluriel(tot,'gardien');
+    }
+    document.querySelectorAll('#mp-gardiens .mp-dept').forEach(function(d){
+      var visD=0;
+      d.querySelectorAll('.mp-ville').forEach(function(v){
+        var visV=0;
+        v.querySelectorAll('.mp-gardien').forEach(function(el){ if(el.style.display!=='none') visV++; });
+        v.style.display=visV?'':'none'; compte(v.querySelector('.mp-ville-nb'), visV); visD+=visV;
+      });
+      d.style.display=visD?'':'none'; compte(d.querySelector('.mp-dept-nb'), visD);
+      var ouvrir = actif ? visD>0 : (!!OUV[d.getAttribute('data-dept')||'~'] || !!d.querySelector('.mp-gardien[open]'));
+      if(d.open!==ouvrir) d.open=ouvrir;
     });
   };
   window.mpFilterClients = function(){
